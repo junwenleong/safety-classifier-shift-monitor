@@ -1,5 +1,5 @@
 title: "Jun Wen Leong"
-description: "Your safety classifier is drifting. Here is how to know. 86.6% detection across 800 pre-registered factorial cells."
+description: "Your safety classifier is drifting. Here is how to know. 86.8% control-validated detection across 800 pre-registered factorial cells."
 theme: minima
 url: "https://junwenleong.github.io"
 baseurl: "/safety-classifier-shift-monitor"

@@ -1,12 +1,14 @@
 ---
 layout: default
 title: "Safety Classifier Shift Monitor"
-image: https://junwenleong.github.io/safety-classifier-shift-monitor/assets/og-image-v2.png
+image: https://junwenleong.github.io/safety-classifier-shift-monitor/assets/og-image-v3.png
 ---
 
 # Your safety classifier is drifting and you won't know until it's too late
 
-*Jun Wen Leong · June 2026*
+*Jun Wen Leong · June-October 2026*
+
+> **Version note (v5).** This page describes paper version v5. v5 fixes two detector-code defects (KS tie handling and a non-predictable bet in the growing-window betting test) and regenerates all 800 factorial cells (control-validated detection 86.6% to 86.8%, mean latency 39.5 to 39.7 steps). It re-measures the token-budget threshold (2.5x, not 3.3x), corrects the primary encoder to DeBERTa-v3-base, and withdraws the scan-martingale advantage over KS, the confidence-gating contrast and the geometric guarantee. See the [paper](https://arxiv.org/abs/2606.11949) and [FINDINGS.md](https://github.com/junwenleong/safety-classifier-shift-monitor/blob/main/FINDINGS.md).
 
 I built an online monitoring system that detects distributional shift in deployed safety classifiers using only the classifier's own outputs, without requiring labels. Across 800 pre-registered factorial cells (4 classifiers × 5 shift types × 20 seeds × 2 window sizes), it catches 86.8% of shifts with mean latency of 39.7 steps. It also flags targeted gradient-based evasion attacks via score disagreement with a second classifier (37 of 49 DeBERTa-evading GCG inputs), with a worked local calculation of where one fixed attack objective stalls. That calculation is not a general security boundary.
 
@@ -16,7 +18,9 @@ I built an online monitoring system that detects distributional shift in deploye
 
 ## Why this matters
 
-Safety classifiers degrade silently. When the input distribution shifts (adversarial adaptation, multilingual users, emerging attack patterns) accuracy drops with no error signal. You have no ground-truth labels in real time. By the time periodic offline evaluation catches it, your classifier has been making unreliable decisions for days.
+Safety classifiers degrade silently. When the input distribution shifts (adversarial adaptation, multilingual users, emerging attack patterns) the classifier's decisions can become unreliable with no error signal. You have no ground-truth labels in real time. By the time periodic offline evaluation catches it, your classifier has been making unreliable decisions for days.
+
+What the benchmark measures: the shifted corpora are mostly harmful prompts against a benign reference, so the monitor detects a constructed change in the score distribution, not accuracy loss.
 
 This system watches only the classifier's score distribution and fires an alarm when it changes. No labels, no oracle, no human review of individual predictions.
 
@@ -33,7 +37,7 @@ This system watches only the classifier's score distribution and fires an alarm 
 
 *Mean detection latency in steps. Lower is faster.*
 
-The critical pattern: **encoders and decoders invert on shift type.** DeBERTa catches paraphrase in 28 steps but adversarial suffix takes 37. Llama Guard catches adversarial in 28 steps but paraphrase takes 70. A single monitoring threshold miscalibrates systematically for one class of shift. The interaction effect explains 18.6% of latency variance, so you need per-classifier monitoring profiles.
+The critical pattern: **encoders and decoders invert on shift type.** DeBERTa catches paraphrase in 28 steps but adversarial suffix takes 37. Llama Guard catches adversarial in 28 steps but paraphrase takes 70. A single monitoring threshold miscalibrates systematically for one class of shift. That crossover motivates per-classifier monitoring profiles. How much of the latency variance the interaction explains is uncertain: 18.6% in the complete-case analysis, 2-3% under a censoring sensitivity analysis.
 
 ---
 
@@ -86,7 +90,7 @@ Neither classifier choice nor shift type alone determines detection difficulty:
 | Classifier × Shift | 0.186 | The interaction matters almost as much |
 | Residual | 0.328 | Random seed variation |
 
-All three systematic factors are significant (p < 0.001, 1000 permutations). A monitoring system tuned for one classifier on one shift type will systematically miscalibrate on other combinations.
+All three systematic factors are significant (p < 0.001, 1000 permutations). A monitoring system tuned for one classifier on one shift type may miscalibrate on other combinations. The interaction share is a complete-case estimate on the 694 control-validated cells; the 106 excluded cells are not missing at random, and imputing them drives the share to 0.02-0.03. The qualitative crossover is the robust finding, not the 0.186.
 
 ---
 
