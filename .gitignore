@@ -75,3 +75,6 @@ FOLLOW_UP_EXPERIMENTS.md
 
 # Remote-run logs (contain remote host paths)
 results/smsr_validation/*.log
+
+# run logs
+results/*.log
